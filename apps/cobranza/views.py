@@ -25,6 +25,7 @@ def _cuenta(request, oc, plantilla):
     multa = services.multa_en_curso(oc)
     contexto = {
         "oc": oc, "obligaciones": obligaciones, "deposito": getattr(oc, "deposito", None), "multa_en_curso": multa,
+        "multa_diaria": settings.MULTA_DIARIA,
         "saldo": sum((o.saldo for o in ordinarias), multa),
         "pagos": Pago.objects.filter(obligacion__ocupacion=oc).select_related("obligacion", "solicitud"),
         "reportes": oc.reportes.all(), "baja": getattr(oc, "baja", None),

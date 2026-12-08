@@ -32,7 +32,10 @@ class PanelView(AdminRequeridoMixin, View):
             ("Reportes abiertos", Reporte.objects.filter(estado__in=ABIERTOS).count(), reverse("mantenimiento:lista") + "?abiertos=1"),
         ]
         reservas = Ocupacion.objects.filter(estado="reservada", creada__lt=timezone.now() - timedelta(days=7)).select_related("unidad", "inquilino")
-        return render(request, "panel/panel.html", {"indicadores": indicadores, "alertas": alertas, "reservas": reservas})
+        por_revisar = SolicitudPago.objects.filter(estado="en_revision").select_related(
+            "obligacion__ocupacion__unidad", "obligacion__ocupacion__inquilino")[:5]
+        return render(request, "panel/panel.html", {"indicadores": indicadores, "alertas": alertas, "reservas": reservas,
+                                                    "por_revisar": por_revisar})
 
 
 class MiArrendamientoView(InquilinoRequeridoMixin, View):

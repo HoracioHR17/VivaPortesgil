@@ -1,12 +1,25 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<h1 class="h4">Mis reportes</h1>
-{% if puede %}<p><a class="btn btn-primary" href="{% url 'mantenimiento:nuevo' %}">Nuevo reporte</a></p>{% endif %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Mis reportes de mantenimiento</h1>
+  {% if puede %}<a class="btn btn-primary" href="{% url 'mantenimiento:nuevo' %}">Nuevo reporte</a>{% endif %}
+</div>
+<div class="row g-3">
 {% for r in reportes %}
-<div class="card mb-2"><div class="card-body">
-  <strong>#{{ r.pk }} · {{ r.get_estado_display }}</strong> · {{ r.creado|date:"d/m/Y" }}<br>{{ r.descripcion }}
-  {% if r.evidencia %}<br><a href="{% url 'mantenimiento:evidencia' r.pk %}">Ver fotografía</a>{% endif %}
-  {% for s in r.seguimientos.all %}<div class="small text-secondary">{{ s.fecha|date:"d/m/Y" }} · {{ s.get_estado_nuevo_display }}{% if s.nota %}: {{ s.nota }}{% endif %}</div>{% endfor %}
-</div></div>
-{% empty %}<p>No ha enviado reportes.</p>{% endfor %}
+  <div class="col-lg-6"><div class="card h-100">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <h2 class="h6 mb-1">Reporte #{{ r.pk }}</h2>{% insignia r.estado r.get_estado_display %}
+      </div>
+      <p class="mb-1">{{ r.descripcion }}</p>
+      {% if r.ubicacion %}<div class="small text-secondary">Ubicación: {{ r.ubicacion }}</div>{% endif %}
+      {% if r.evidencia %}<a class="small" href="{% url 'mantenimiento:evidencia' r.pk %}">Ver fotografía</a>{% endif %}
+    </div>
+    {% include "mantenimiento/_seguimiento.html" %}
+  </div></div>
+{% empty %}
+  <div class="col-12"><div class="alert alert-info" role="alert">No ha enviado reportes.</div></div>
+{% endfor %}
+</div>
 {% endblock %}

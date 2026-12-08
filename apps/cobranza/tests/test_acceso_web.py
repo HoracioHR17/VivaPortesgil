@@ -34,7 +34,9 @@ class AccesoWebTest(Escenario):
         self.client.force_login(self.admin)
         for url in ("/panel/", "/ocupaciones/", f"/ocupaciones/nueva/{libre.pk}/", f"/ocupaciones/existente/{libre.pk}/",
                     f"/ocupaciones/{oc.pk}/estado-cuenta/", "/obligaciones/vencidas/", "/solicitudes/", f"/solicitudes/{sol.pk}/",
-                    f"/bajas/{oc.pk}/", "/mantenimiento/", f"/mantenimiento/{reporte.pk}/", f"/inquilinos/{self.inquilino.pk}/", "/auditoria/"):
+                    f"/bajas/{oc.pk}/", "/mantenimiento/", f"/mantenimiento/{reporte.pk}/", f"/inquilinos/{self.inquilino.pk}/", "/auditoria/",
+                    "/unidades/", "/unidades/nueva/", f"/unidades/{self.casa.pk}/", "/tarifas/", "/inquilinos/", "/inquilinos/nuevo/",
+                    "/acceso/cambiar-contrasena/", f"/obligaciones/{sol.obligacion_id}/registrar-pago/"):
             self.assertEqual(self.client.get(url).status_code, 200, url)
         self.client.force_login(self.inquilino.usuario)
         pendiente = oc.obligaciones.create(concepto="DANO", importe=5, periodo=self.hoy.replace(day=1), fecha_vencimiento=self.hoy)

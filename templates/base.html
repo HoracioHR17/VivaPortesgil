@@ -6,36 +6,65 @@
   <title>{% block titulo %}Viva Portesgil{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
 </head>
 <body class="bg-body-tertiary">
 {% if user.is_authenticated %}
-<nav class="navbar bg-dark" data-bs-theme="dark">
-  <div class="container flex-wrap gap-2">
-    <a class="navbar-brand" href="{% url 'panel:inicio' %}">Viva Portesgil</a>
-    <div class="d-flex flex-wrap align-items-center gap-3">
+<div class="vp-app">
+  <aside class="vp-lateral">
+    <a class="vp-marca" href="{% url 'panel:inicio' %}">Viva Portesgil<small>Administración de inmuebles</small></a>
+    <nav class="nav flex-lg-column vp-nav" aria-label="Menú principal">
+    {% with ruta=request.path %}
       {% if user.es_admin %}
-        <a class="nav-link text-light" href="{% url 'panel:panel' %}">Panel</a>
-        <a class="nav-link text-light" href="{% url 'inmuebles:unidades' %}">Unidades</a>
-        <a class="nav-link text-light" href="{% url 'inmuebles:inquilinos' %}">Inquilinos</a>
-        <a class="nav-link text-light" href="{% url 'ocupaciones:lista' %}">Ocupaciones</a>
-        <a class="nav-link text-light" href="{% url 'cobranza:solicitudes' %}">Solicitudes</a>
-        <a class="nav-link text-light" href="{% url 'mantenimiento:lista' %}">Mantenimiento</a>
-        <a class="nav-link text-light" href="{% url 'auditoria:lista' %}">Auditoría</a>
+        <a class="nav-link {% if ruta == '/panel/' %}active{% endif %}" href="{% url 'panel:panel' %}">Panel general</a>
+        <span class="vp-grupo">Inmuebles</span>
+        <a class="nav-link {% if '/unidades/' in ruta or '/tarifas/' in ruta %}active{% endif %}" href="{% url 'inmuebles:unidades' %}">Unidades</a>
+        <a class="nav-link {% if '/inquilinos/' in ruta %}active{% endif %}" href="{% url 'inmuebles:inquilinos' %}">Inquilinos</a>
+        <a class="nav-link {% if '/ocupaciones/' in ruta or '/bajas/' in ruta %}active{% endif %}" href="{% url 'ocupaciones:lista' %}">Ocupaciones</a>
+        <span class="vp-grupo">Cobranza</span>
+        <a class="nav-link {% if '/solicitudes/' in ruta %}active{% endif %}" href="{% url 'cobranza:solicitudes' %}">Solicitudes de pago</a>
+        <a class="nav-link {% if '/obligaciones/' in ruta %}active{% endif %}" href="{% url 'cobranza:vencidas' %}">Adeudos vencidos</a>
+        <span class="vp-grupo">Operación</span>
+        <a class="nav-link {% if '/mantenimiento/' in ruta %}active{% endif %}" href="{% url 'mantenimiento:lista' %}">Mantenimiento</a>
+        <a class="nav-link {% if '/auditoria/' in ruta %}active{% endif %}" href="{% url 'auditoria:lista' %}">Historial y auditoría</a>
       {% else %}
-        <a class="nav-link text-light" href="{% url 'panel:mi_arrendamiento' %}">Mi arrendamiento</a>
-        <a class="nav-link text-light" href="{% url 'cobranza:mi_cuenta' %}">Estado de cuenta</a>
-        <a class="nav-link text-light" href="{% url 'cobranza:mis_solicitudes' %}">Mis solicitudes</a>
-        <a class="nav-link text-light" href="{% url 'mantenimiento:mios' %}">Mantenimiento</a>
+        <a class="nav-link {% if '/mi/arrendamiento/' in ruta %}active{% endif %}" href="{% url 'panel:mi_arrendamiento' %}">Mi arrendamiento</a>
+        <a class="nav-link {% if '/mi/estado-cuenta/' in ruta %}active{% endif %}" href="{% url 'cobranza:mi_cuenta' %}">Estado de cuenta</a>
+        <a class="nav-link {% if '/mi/solicitudes/' in ruta %}active{% endif %}" href="{% url 'cobranza:mis_solicitudes' %}">Mis solicitudes</a>
+        <a class="nav-link {% if '/mi/mantenimiento/' in ruta %}active{% endif %}" href="{% url 'mantenimiento:mios' %}">Mantenimiento</a>
       {% endif %}
-      <a class="nav-link text-light" href="{% url 'cuentas:cambiar_password' %}">Cambiar contraseña</a>
-      <form method="post" action="{% url 'cuentas:salir' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-light">Cerrar sesión</button></form>
-    </div>
+    {% endwith %}
+    </nav>
+  </aside>
+  <div>
+    <header class="vp-barra">
+      <div class="container-fluid px-lg-4 py-2 d-flex flex-wrap justify-content-end align-items-center gap-3">
+        <span class="small text-secondary">{{ user.correo }} · {{ user.get_rol_display }}</span>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'cuentas:cambiar_password' %}">Cambiar contraseña</a>
+        <form method="post" action="{% url 'cuentas:salir' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cerrar sesión</button></form>
+      </div>
+    </header>
+    <main class="container-fluid px-lg-4 py-4">
+      {% include "mensajes.html" %}
+      {% block contenido %}{% endblock %}
+    </main>
   </div>
-</nav>
-{% endif %}
-<main class="container py-4">
-  {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}">{{ m }}</div>{% endfor %}
-  {% block contenido %}{% endblock %}
+</div>
+{% else %}
+<main class="container py-5">
+  {% include "mensajes.html" %}
+  {% block publico %}{% endblock %}
 </main>
+{% endif %}
+<dialog id="confirmar" class="vp-dialogo">
+  <form method="dialog">
+    <h2 class="h5">Confirme la operación</h2>
+    <p data-texto></p>
+    <div class="d-flex justify-content-end gap-2">
+      <button class="btn btn-outline-secondary" value="no" autofocus>No, volver</button>
+      <button class="btn btn-primary" value="si">Sí, continuar</button>
+    </div>
+  </form>
+</dialog>
 </body>
 </html>

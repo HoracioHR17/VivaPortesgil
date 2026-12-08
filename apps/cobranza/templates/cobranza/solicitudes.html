@@ -1,13 +1,20 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<h1 class="h4">Solicitudes de pago</h1>
-<p><a href="?estado=en_revision">En revisión</a> · <a href="?estado=aprobada">Aprobadas</a> · <a href="?estado=rechazada">Rechazadas</a> · <a href="?estado=todas">Todas</a></p>
-<div class="table-responsive"><table class="table table-hover bg-white">
-  <thead><tr><th>Referencia</th><th>Unidad</th><th>Inquilino</th><th>Concepto</th><th>Importe</th><th>Estado</th></tr></thead>
+<h1 class="h3 mb-3">Solicitudes de pago</h1>
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {% if estado == 'en_revision' %}active{% endif %}" href="?estado=en_revision">En revisión</a></li>
+  <li class="nav-item"><a class="nav-link {% if estado == 'aprobada' %}active{% endif %}" href="?estado=aprobada">Aprobadas</a></li>
+  <li class="nav-item"><a class="nav-link {% if estado == 'rechazada' %}active{% endif %}" href="?estado=rechazada">Rechazadas</a></li>
+  <li class="nav-item"><a class="nav-link {% if estado == 'anulada' %}active{% endif %}" href="?estado=anulada">Anuladas</a></li>
+  <li class="nav-item"><a class="nav-link {% if estado == 'todas' %}active{% endif %}" href="?estado=todas">Todas</a></li>
+</ul>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Referencia</th><th>Unidad</th><th>Inquilino</th><th>Concepto</th><th class="vp-importe">Importe</th><th>Fecha de pago</th><th>Estado</th></tr></thead>
   <tbody>{% for s in solicitudes %}<tr>
-    <td><a href="{% url 'cobranza:solicitud' s.pk %}">{{ s.referencia }}</a></td><td>{{ s.obligacion.ocupacion.unidad.clave }}</td>
+    <td class="font-monospace small"><a href="{% url 'cobranza:solicitud' s.pk %}">{{ s.referencia }}</a></td><td>{{ s.obligacion.ocupacion.unidad.clave }}</td>
     <td>{{ s.obligacion.ocupacion.inquilino.nombre_completo }}</td><td>{{ s.obligacion.get_concepto_display }} {{ s.periodo|date:"m/Y" }}</td>
-    <td>${{ s.importe_declarado }}</td><td>{{ s.get_estado_display }}</td>
-  </tr>{% empty %}<tr><td colspan="6">No hay solicitudes.</td></tr>{% endfor %}</tbody>
-</table></div>
+    <td class="vp-importe">{{ s.importe_declarado|mxn }}</td><td>{{ s.fecha_declarada|date:"d/m/Y" }}</td><td>{% insignia s.estado s.get_estado_display %}</td>
+  </tr>{% empty %}<tr><td colspan="7" class="text-secondary">No hay solicitudes.</td></tr>{% endfor %}</tbody>
+</table></div></div>
 {% endblock %}

@@ -1,0 +1,8 @@
+{% load vp %}
+<ul class="list-group list-group-flush">
+  <li class="list-group-item"><span class="text-secondary small">{{ r.creado|date:"d/m/Y H:i" }}</span> · {% insignia "reportado" "Reportado" %}</li>
+  {% for s in r.seguimientos.all %}
+  <li class="list-group-item"><span class="text-secondary small">{{ s.fecha|date:"d/m/Y H:i" }}{% if user.es_admin %} · {{ s.usuario.correo }}{% endif %}</span> ·
+    {% insignia s.estado_nuevo s.get_estado_nuevo_display %}{% if s.nota %}<div>{{ s.nota }}</div>{% endif %}</li>
+  {% endfor %}
+</ul>

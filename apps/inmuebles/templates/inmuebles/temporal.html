@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block contenido %}
-<div class="card mx-auto tarjeta-form"><div class="card-body">
+<div class="card vp-estrecho border-warning"><div class="card-body p-4">
   <h1 class="h4">Contraseña temporal</h1>
-  <p>Entréguela a <strong>{{ inquilino.nombre_completo }}</strong> ({{ inquilino.usuario.correo }}) por un medio seguro. No se volverá a mostrar.</p>
-  <p class="fs-3 font-monospace user-select-all" id="temporal">{{ temporal }}</p>
+  <p>Entréguela a <strong>{{ inquilino.nombre_completo }}</strong> ({{ inquilino.usuario.correo }}) por un medio seguro.</p>
+  <p class="fs-3 font-monospace user-select-all bg-body-tertiary rounded p-3 text-center" id="temporal">{{ temporal }}</p>
+  <div class="alert alert-warning" role="alert">No se volverá a mostrar. Al ingresar, el sistema le pedirá crear una contraseña nueva.</div>
   <a class="btn btn-primary" href="{% url 'inmuebles:inquilino' inquilino.pk %}">Ir al expediente</a>
 </div></div>
 {% endblock %}

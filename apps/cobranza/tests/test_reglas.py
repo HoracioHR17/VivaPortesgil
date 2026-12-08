@@ -1,5 +1,6 @@
 from datetime import date
 from decimal import Decimal as D
+from io import StringIO
 
 from django.core.management import call_command
 from django.db import IntegrityError
@@ -85,8 +86,8 @@ class PagosTest(Escenario):
     def test_cp05_pa10_generacion_sin_duplicados(self):
         oc = self.activa()
         self.fijar_hoy(date(2026, 12, 1))
-        call_command("tareas_diarias", stdout=open("/dev/null", "w"))
-        call_command("tareas_diarias", stdout=open("/dev/null", "w"))
+        call_command("tareas_diarias", stdout=StringIO())
+        call_command("tareas_diarias", stdout=StringIO())
         self.assertEqual(oc.obligaciones.filter(periodo=date(2026, 12, 1)).count(), 4)
         self.assertFalse(oc.obligaciones.filter(periodo__gt=date(2026, 12, 1)).exists())
 

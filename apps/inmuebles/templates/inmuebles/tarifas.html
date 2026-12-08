@@ -1,12 +1,16 @@
 {% extends "base.html" %}
 {% block contenido %}
-<div class="card mx-auto tarjeta-form"><div class="card-body">
-  <h1 class="h4">Tarifas de servicios (MXN al mes)</h1>
+<nav aria-label="Ruta"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'inmuebles:unidades' %}">Unidades</a></li>
+  <li class="breadcrumb-item active">Tarifas de servicios</li></ol></nav>
+<div class="card vp-estrecho"><div class="card-body p-4">
+  <h1 class="h4">Tarifas de servicios</h1>
+  <p class="text-secondary">Importe mensual en pesos mexicanos (MXN).</p>
   <form method="post">{% csrf_token %}
-    {% for t in tarifas %}<div class="mb-3"><label class="form-label" for="t{{ t.pk }}">{{ t.concepto|title }}</label>
-      <input type="number" step="0.01" min="0.01" name="{{ t.concepto }}" id="t{{ t.pk }}" value="{{ t.importe|stringformat:'s' }}" required></div>{% endfor %}
+    {% for t in tarifas %}<div class="mb-3"><label class="form-label" for="t{{ t.pk }}">{{ t.concepto|title }} <span class="text-danger" title="Obligatorio">*</span></label>
+      <div class="input-group"><span class="input-group-text">$</span>
+        <input class="form-control" type="number" step="0.01" min="0.01" name="{{ t.concepto }}" id="t{{ t.pk }}" value="{{ t.importe|stringformat:'s' }}" required></div></div>{% endfor %}
     <button class="btn btn-primary">Guardar</button>
   </form>
-  <p class="form-text">Aplica a ocupaciones nuevas. Las vigentes conservan el importe acordado.</p>
+  <p class="form-text mb-0">Aplica a ocupaciones nuevas. Las vigentes conservan el importe acordado.</p>
 </div></div>
 {% endblock %}

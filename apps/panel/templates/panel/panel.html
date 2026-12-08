@@ -1,25 +1,44 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<h1 class="h4 mb-3">Panel general</h1>
-<div class="row g-3 mb-3">
+<h1 class="h3 mb-4">Panel general</h1>
+<h2 class="h6 text-secondary text-uppercase">Pendientes</h2>
+<div class="row g-3 mb-4">
   {% for titulo, n, url in alertas %}
   <div class="col-md-4"><div class="card h-100 {% if n %}border-warning{% endif %}"><div class="card-body">
-    <div class="text-secondary">{{ titulo }}</div><div class="display-6">{{ n }}</div><a href="{{ url }}">Ver listado</a>
+    <div class="text-secondary">{{ titulo }}</div>
+    <div class="vp-cifra my-1">{{ n }}</div>
+    <a class="stretched-link" href="{{ url }}">Ver listado</a>
   </div></div></div>
   {% endfor %}
 </div>
-<h2 class="h6">Unidades</h2>
-<div class="row g-3">
+<h2 class="h6 text-secondary text-uppercase">Unidades por estado</h2>
+<div class="row g-3 mb-4">
   {% for valor, etiqueta, n in indicadores %}
   <div class="col-6 col-md"><div class="card h-100"><div class="card-body">
-    <div class="text-secondary">{{ etiqueta }}</div><div class="display-6">{{ n }}</div>
-    <a href="{% url 'inmuebles:unidades' %}?estado={{ valor }}">Ver listado</a>
+    <div>{% insignia valor etiqueta %}</div>
+    <div class="vp-cifra my-1">{{ n }}</div>
+    <a class="stretched-link" href="{% url 'inmuebles:unidades' %}?estado={{ valor }}">Ver listado</a>
   </div></div></div>
   {% endfor %}
 </div>
-{% if reservas %}
-<div class="alert alert-warning mt-3"><strong>Reservas con más de 7 días sin activar</strong>
-  {% for r in reservas %}<div><a href="{% url 'cobranza:cuenta' r.pk %}">{{ r }}</a></div>{% endfor %}
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card h-100">
+    <div class="card-header bg-transparent fw-semibold">Solicitudes de pago por revisar</div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Referencia</th><th>Unidad</th><th>Inquilino</th><th class="vp-importe">Importe</th></tr></thead>
+      <tbody>{% for s in por_revisar %}<tr>
+        <td><a href="{% url 'cobranza:solicitud' s.pk %}">{{ s.referencia }}</a></td><td>{{ s.obligacion.ocupacion.unidad.clave }}</td>
+        <td>{{ s.obligacion.ocupacion.inquilino.nombre_completo }}</td><td class="vp-importe">{{ s.importe_declarado|mxn }}</td>
+      </tr>{% empty %}<tr><td colspan="4" class="text-secondary">No hay solicitudes por revisar.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div>
+  <div class="col-lg-5"><div class="card h-100 {% if reservas %}border-warning{% endif %}">
+    <div class="card-header bg-transparent fw-semibold">Reservas con más de 7 días sin activar</div>
+    <div class="list-group list-group-flush">
+      {% for r in reservas %}<a class="list-group-item list-group-item-action" href="{% url 'cobranza:cuenta' r.pk %}">{{ r }}<div class="small text-secondary">Reservada el {{ r.creada|date:"d/m/Y" }}</div></a>
+      {% empty %}<div class="list-group-item text-secondary">Ninguna reserva atrasada.</div>{% endfor %}
+    </div>
+  </div></div>
 </div>
-{% endif %}
 {% endblock %}

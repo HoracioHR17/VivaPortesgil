@@ -1,11 +1,15 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h4 mb-0">Inquilinos</h1><a class="btn btn-primary" href="{% url 'inmuebles:inquilino_nuevo' %}">Nuevo inquilino</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Inquilinos</h1><a class="btn btn-primary" href="{% url 'inmuebles:inquilino_nuevo' %}">Nuevo inquilino</a>
 </div>
-<div class="table-responsive"><table class="table table-hover bg-white">
-  <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Estado</th><th>Cuenta</th></tr></thead>
-  <tbody>{% for i in object_list %}<tr><td><a href="{% url 'inmuebles:inquilino' i.pk %}">{{ i.nombre_completo }}</a></td><td>{{ i.telefono }}</td><td>{{ i.correo_contacto }}</td><td>{{ i.get_estado_display }}</td><td>{{ i.usuario.activo|yesno:"Activa,Desactivada" }}</td></tr>
-  {% empty %}<tr><td colspan="5">Aún no hay inquilinos registrados.</td></tr>{% endfor %}</tbody>
-</table></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Estado</th><th>Cuenta de acceso</th></tr></thead>
+  <tbody>{% for i in object_list %}<tr>
+    <td><a class="fw-semibold" href="{% url 'inmuebles:inquilino' i.pk %}">{{ i.nombre_completo }}</a></td><td>{{ i.telefono }}</td><td>{{ i.correo_contacto }}</td>
+    <td>{% insignia i.estado i.get_estado_display %}</td>
+    <td>{% if i.usuario.activo %}{% insignia "activo" "Activa" %}{% else %}{% insignia "inactiva" "Desactivada" %}{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="5" class="text-secondary">Aún no hay inquilinos registrados.</td></tr>{% endfor %}</tbody>
+</table></div></div>
 {% endblock %}

@@ -1,10 +1,36 @@
-.tarjeta-acceso { max-width: 24rem; }
-.tarjeta-form { max-width: 36rem; }
-input:not([type=checkbox]):not([type=hidden]):not([type=file]), select, textarea {
-  display: block; width: 100%; padding: .375rem .75rem;
-  border: var(--bs-border-width) solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius); background: var(--bs-body-bg);
+:root { --vp-lateral: 15rem; --vp-tinta: #10233f; --vp-realce: #6ea8fe; }
+
+/* Estructura: menú lateral fijo en computadora (RNF-01), barra desplazable en pantallas chicas. */
+.vp-app { min-height: 100vh; }
+.vp-lateral { background: var(--vp-tinta); }
+.vp-marca { display: block; padding: 1rem 1.25rem; color: #fff; font-weight: 600; font-size: 1.1rem; text-decoration: none; }
+.vp-marca small { display: block; font-weight: 400; font-size: .75rem; opacity: .6; }
+.vp-nav .nav-link { color: rgba(255, 255, 255, .72); padding: .5rem 1.25rem; border-left: 3px solid transparent; white-space: nowrap; }
+.vp-nav .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .06); }
+.vp-nav .nav-link.active { color: #fff; background: rgba(255, 255, 255, .1); border-left-color: var(--vp-realce); }
+.vp-grupo { padding: 1rem 1.25rem .25rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: rgba(255, 255, 255, .45); }
+.vp-barra { background: var(--bs-body-bg); border-bottom: 1px solid var(--bs-border-color); }
+
+@media (min-width: 992px) {
+  /* minmax(0, 1fr): una tabla ancha se desplaza dentro de su tarjeta, no toda la página. */
+  .vp-app { display: grid; grid-template-columns: var(--vp-lateral) minmax(0, 1fr); }
+  .vp-lateral { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 }
+@media (max-width: 991.98px) {
+  .vp-nav { flex-wrap: nowrap; overflow-x: auto; }
+  .vp-grupo { display: none; }
+  .vp-nav .nav-link { border-left: 0; border-bottom: 3px solid transparent; }
+  .vp-nav .nav-link.active { border-bottom-color: var(--vp-realce); }
+}
+
+.card { border-color: var(--bs-border-color-translucent); box-shadow: var(--bs-box-shadow-sm); }
+.table > thead th { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); white-space: nowrap; }
+.vp-cifra { font-size: 2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.vp-importe { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vp-estrecho { max-width: 40rem; }
+.vp-acceso { max-width: 24rem; }
+.vp-dialogo { border: 0; border-radius: var(--bs-border-radius-lg); padding: 1.5rem; max-width: 28rem; box-shadow: var(--bs-box-shadow-lg); }
+.vp-dialogo::backdrop { background: rgba(16, 35, 63, .55); }
 
 @media (max-width: 575.98px) {
   .apilable thead { display: none; }

@@ -1,13 +1,22 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<h1 class="h4 mb-3">Ocupaciones</h1>
-<p><a href="?">Todas</a> · <a href="?estado=reservada">Reservadas</a> · <a href="?estado=activa">Activas</a> · <a href="?estado=en_baja">En baja</a> · <a href="?estado=finalizada">Finalizadas</a></p>
-<div class="table-responsive"><table class="table table-hover bg-white">
+<h1 class="h3 mb-3">Ocupaciones</h1>
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {% if not request.GET.estado %}active{% endif %}" href="?">Todas</a></li>
+  <li class="nav-item"><a class="nav-link {% if request.GET.estado == 'reservada' %}active{% endif %}" href="?estado=reservada">Reservadas</a></li>
+  <li class="nav-item"><a class="nav-link {% if request.GET.estado == 'activa' %}active{% endif %}" href="?estado=activa">Activas</a></li>
+  <li class="nav-item"><a class="nav-link {% if request.GET.estado == 'en_baja' %}active{% endif %}" href="?estado=en_baja">En baja</a></li>
+  <li class="nav-item"><a class="nav-link {% if request.GET.estado == 'finalizada' %}active{% endif %}" href="?estado=finalizada">Finalizadas</a></li>
+  <li class="nav-item"><a class="nav-link {% if request.GET.estado == 'cancelada' %}active{% endif %}" href="?estado=cancelada">Canceladas</a></li>
+</ul>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
   <thead><tr><th>Unidad</th><th>Inquilino</th><th>Ingreso</th><th>Salida</th><th>Estado</th><th></th></tr></thead>
   <tbody>{% for o in ocupaciones %}<tr>
-    <td>{{ o.unidad.clave }}</td><td>{{ o.inquilino.nombre_completo }}</td><td>{{ o.fecha_ingreso|date:"d/m/Y" }}</td>
-    <td>{{ o.fecha_salida|date:"d/m/Y"|default:"—" }}</td><td>{{ o.get_estado_display }}</td>
-    <td><a href="{% url 'cobranza:cuenta' o.pk %}">Estado de cuenta</a></td>
-  </tr>{% empty %}<tr><td colspan="6">Sin ocupaciones. Se crean desde la ficha del inquilino.</td></tr>{% endfor %}</tbody>
-</table></div>
+    <td class="fw-semibold">{{ o.unidad.clave }}</td><td><a href="{% url 'inmuebles:inquilino' o.inquilino.pk %}">{{ o.inquilino.nombre_completo }}</a></td>
+    <td>{{ o.fecha_ingreso|date:"d/m/Y" }}</td><td>{{ o.fecha_salida|date:"d/m/Y"|default:"—" }}</td>
+    <td>{% insignia o.estado o.get_estado_display %}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'cobranza:cuenta' o.pk %}">Estado de cuenta</a></td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-secondary">Sin ocupaciones. Se crean desde el expediente del inquilino.</td></tr>{% endfor %}</tbody>
+</table></div></div>
 {% endblock %}

@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% block contenido %}
-<div class="card mx-auto tarjeta-form"><div class="card-body">
-  <h1 class="h4">Nuevo reporte</h1>
-  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "campos.html" %}<button class="btn btn-primary">Enviar</button></form>
+<div class="card vp-estrecho"><div class="card-body p-4">
+  <h1 class="h4">Nuevo reporte de mantenimiento</h1>
+  <p class="text-secondary">Describa el problema con detalle. Por ejemplo: «la llave del lavabo del baño presenta una fuga constante».</p>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "campos.html" %}
+    <button class="btn btn-primary">Enviar reporte</button>
+    <a class="btn btn-link" href="{% url 'mantenimiento:mios' %}">Cancelar</a>
+  </form>
 </div></div>
 {% endblock %}

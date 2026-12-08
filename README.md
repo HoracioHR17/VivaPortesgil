@@ -74,4 +74,6 @@ Copie los respaldos fuera del servidor. Ensaye una restauración antes de operar
 - No envía correos ni conecta con el banco: el comprobante se envía y se revisa a mano.
 - El mensaje de cuenta bloqueada permite deducir que el correo existe.
 - Cambiar el correo de contacto no cambia el correo de acceso.
-- La auditoría no tiene filtros. Las plantillas de `deploy/` no se han probado en un servidor real.
+- Las plantillas de `deploy/` no se han probado en un servidor real.
+- La confirmación explícita de pagos, rechazos, anulaciones y bajas (RNF-02) es un diálogo del navegador: requiere JavaScript.
+- Los reportes de mantenimiento no guardan «responsable de atención» (aparece en la 2.ª entrega, no en VP-DOC-02).

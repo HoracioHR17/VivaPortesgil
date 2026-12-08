@@ -1,15 +1,35 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<h1 class="h4">Reporte #{{ r.pk }} · {{ r.ocupacion.unidad.clave }}</h1>
-<p>{{ r.ocupacion.inquilino.nombre_completo }} · {{ r.creado|date:"d/m/Y H:i" }} · prioridad {{ r.get_prioridad_display }} · <strong>{{ r.get_estado_display }}</strong></p>
-<p>{{ r.descripcion|linebreaksbr }}{% if r.ubicacion %}<br>Ubicación: {{ r.ubicacion }}{% endif %}</p>
-{% if r.evidencia %}<p><a href="{% url 'mantenimiento:evidencia' r.pk %}">Ver fotografía</a></p>{% endif %}
-{% for s in r.seguimientos.all %}<div class="small">{{ s.fecha|date:"d/m/Y H:i" }} · {{ s.get_estado_nuevo_display }}{% if s.nota %}: {{ s.nota }}{% endif %}</div>{% endfor %}
-{% if form.fields.estado.choices %}
-<div class="card mt-3 tarjeta-form"><div class="card-body">
-  <form method="post" novalidate>{% csrf_token %}{% include "campos.html" %}<button class="btn btn-primary">Actualizar</button></form>
-  <p class="form-text">Este registro no genera cobros. Un daño se cobra desde la ocupación.</p>
-</div></div>
-{% endif %}
-<p class="mt-2"><a href="{% url 'cobranza:cuenta' r.ocupacion.pk %}">Ver ocupación</a></p>
+<nav aria-label="Ruta"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'mantenimiento:lista' %}">Mantenimiento</a></li>
+  <li class="breadcrumb-item active">Reporte #{{ r.pk }}</li></ol></nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Reporte #{{ r.pk }} · {{ r.ocupacion.unidad.clave }}</h1>{% insignia r.estado r.get_estado_display %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6 text-secondary text-uppercase">Problema reportado</h2>
+      <p>{{ r.descripcion|linebreaksbr }}</p>
+      <dl class="row mb-0">
+        <dt class="col-5 fw-normal text-secondary">Inquilino</dt><dd class="col-7"><a href="{% url 'cobranza:cuenta' r.ocupacion.pk %}">{{ r.ocupacion.inquilino.nombre_completo }}</a></dd>
+        <dt class="col-5 fw-normal text-secondary">Fecha de registro</dt><dd class="col-7">{{ r.creado|date:"d/m/Y H:i" }}</dd>
+        <dt class="col-5 fw-normal text-secondary">Ubicación</dt><dd class="col-7">{{ r.ubicacion|default:"—" }}</dd>
+        <dt class="col-5 fw-normal text-secondary">Prioridad</dt><dd class="col-7">{% insignia r.prioridad r.get_prioridad_display %}</dd>
+        <dt class="col-5 fw-normal text-secondary">Responsabilidad</dt><dd class="col-7">{{ r.get_responsabilidad_display }}{% if r.justificacion %}<div class="small text-secondary">{{ r.justificacion }}</div>{% endif %}</dd>
+        <dt class="col-5 fw-normal text-secondary">Costo estimado</dt><dd class="col-7">{% if r.costo_estimado is not None %}{{ r.costo_estimado|mxn }}{% else %}—{% endif %}</dd>
+        {% if r.resolucion %}<dt class="col-5 fw-normal text-secondary">Resolución o motivo</dt><dd class="col-7">{{ r.resolucion }}</dd>{% endif %}
+      </dl>
+      {% if r.evidencia %}<a class="btn btn-sm btn-outline-secondary mt-3" href="{% url 'mantenimiento:evidencia' r.pk %}">Ver fotografía</a>{% endif %}
+    </div></div>
+    <div class="card"><div class="card-header bg-transparent fw-semibold">Seguimiento</div>{% include "mantenimiento/_seguimiento.html" %}</div>
+  </div>
+  {% if form.fields.estado.choices %}
+  <div class="col-lg-6"><div class="card"><div class="card-body p-4">
+    <h2 class="h5">Actualizar reporte</h2>
+    <form method="post" novalidate>{% csrf_token %}{% include "campos.html" %}<button class="btn btn-primary">Actualizar</button></form>
+    <p class="form-text mb-0">Resolver o cancelar exige describir la solución o el motivo. Este registro no genera cobros: un daño se cobra desde la ocupación, con su justificación.</p>
+  </div></div></div>
+  {% endif %}
+</div>
 {% endblock %}

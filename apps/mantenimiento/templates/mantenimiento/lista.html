@@ -1,12 +1,17 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<h1 class="h4">Mantenimiento</h1>
-<p><a href="?abiertos=1">Abiertos</a> · <a href="?">Todos</a></p>
-<div class="table-responsive"><table class="table table-hover bg-white">
+<h1 class="h3 mb-3">Mantenimiento</h1>
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {% if request.GET.abiertos %}active{% endif %}" href="?abiertos=1">Abiertos</a></li>
+  <li class="nav-item"><a class="nav-link {% if not request.GET.abiertos %}active{% endif %}" href="?">Todos</a></li>
+</ul>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
   <thead><tr><th>#</th><th>Unidad</th><th>Inquilino</th><th>Descripción</th><th>Prioridad</th><th>Estado</th><th>Fecha</th></tr></thead>
   <tbody>{% for r in reportes %}<tr>
-    <td><a href="{% url 'mantenimiento:detalle' r.pk %}">{{ r.pk }}</a></td><td>{{ r.ocupacion.unidad.clave }}</td><td>{{ r.ocupacion.inquilino.nombre_completo }}</td>
-    <td>{{ r.descripcion|truncatechars:60 }}</td><td>{{ r.get_prioridad_display }}</td><td>{{ r.get_estado_display }}</td><td>{{ r.creado|date:"d/m/Y" }}</td>
-  </tr>{% empty %}<tr><td colspan="7">Sin reportes.</td></tr>{% endfor %}</tbody>
-</table></div>
+    <td><a class="fw-semibold" href="{% url 'mantenimiento:detalle' r.pk %}">#{{ r.pk }}</a></td><td>{{ r.ocupacion.unidad.clave }}</td><td>{{ r.ocupacion.inquilino.nombre_completo }}</td>
+    <td>{{ r.descripcion|truncatechars:60 }}</td><td>{% insignia r.prioridad r.get_prioridad_display %}</td>
+    <td>{% insignia r.estado r.get_estado_display %}</td><td>{{ r.creado|date:"d/m/Y" }}</td>
+  </tr>{% empty %}<tr><td colspan="7" class="text-secondary">Sin reportes.</td></tr>{% endfor %}</tbody>
+</table></div></div>
 {% endblock %}

@@ -1,12 +1,15 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<h1 class="h4">Mis solicitudes</h1>
-<p>Envíe cada comprobante a <strong>{{ correo }}</strong> con la referencia en el asunto.</p>
-<div class="table-responsive"><table class="table bg-white">
-  <thead><tr><th>Referencia</th><th>Concepto</th><th>Importe</th><th>Registrada</th><th>Estado</th></tr></thead>
+<h1 class="h3 mb-3">Mis solicitudes de pago</h1>
+<div class="alert alert-info" role="alert">Envíe cada comprobante a <strong>{{ correo }}</strong> con la referencia en el asunto. El pago cuenta cuando el administrador lo confirma.</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Referencia</th><th>Concepto</th><th class="vp-importe">Importe</th><th>Fecha de pago</th><th>Registrada</th><th>Estado</th></tr></thead>
   <tbody>{% for s in solicitudes %}<tr>
-    <td class="user-select-all">{{ s.referencia }}</td><td>{{ s.obligacion.get_concepto_display }} {{ s.periodo|date:"m/Y" }}</td><td>${{ s.importe_declarado }}</td>
-    <td>{{ s.fecha_registro|date:"d/m/Y H:i" }}</td><td>{{ s.get_estado_display }}{% if s.motivo_rechazo %}<div class="small text-danger">{{ s.motivo_rechazo }}</div>{% endif %}</td>
-  </tr>{% empty %}<tr><td colspan="5">Registre un pago desde su estado de cuenta.</td></tr>{% endfor %}</tbody>
-</table></div>
+    <td class="font-monospace small user-select-all">{{ s.referencia }}</td><td>{{ s.obligacion.get_concepto_display }} {{ s.periodo|date:"m/Y" }}</td>
+    <td class="vp-importe">{{ s.importe_declarado|mxn }}</td><td>{{ s.fecha_declarada|date:"d/m/Y" }}</td><td>{{ s.fecha_registro|date:"d/m/Y H:i" }}</td>
+    <td>{% insignia s.estado s.get_estado_display %}
+      {% if s.motivo_rechazo %}<div class="small text-danger">Motivo: {{ s.motivo_rechazo }}. Registre una solicitud nueva.</div>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-secondary">Registre un pago desde su estado de cuenta.</td></tr>{% endfor %}</tbody>
+</table></div></div>
 {% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load vp %}
+{% block contenido %}
+<nav aria-label="Ruta"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'inmuebles:unidades' %}">Unidades</a></li>
+  <li class="breadcrumb-item active">{{ unidad.clave|default:"Nueva unidad" }}</li></ol></nav>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-body p-4">
+    <h1 class="h4 mb-3">{% if unidad %}Unidad {{ unidad.clave }}{% else %}Nueva unidad{% endif %}</h1>
+    <form method="post" novalidate>{% csrf_token %}{% include "campos.html" %}
+      <button class="btn btn-primary">Guardar</button>
+      <a class="btn btn-link" href="{% url 'inmuebles:unidades' %}">Cancelar</a>
+    </form>
+    <p class="form-text mb-0">Cambiar la renta solo afecta a las ocupaciones nuevas; los cargos ya registrados conservan su importe.</p>
+  </div></div></div>
+  {% if unidad %}
+  <div class="col-lg-6"><div class="card">
+    <div class="card-header bg-transparent fw-semibold">Historial de ocupaciones</div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Inquilino</th><th>Ingreso</th><th>Salida</th><th>Estado</th></tr></thead>
+      <tbody>{% for oc in ocupaciones %}<tr>
+        <td><a href="{% url 'cobranza:cuenta' oc.pk %}">{{ oc.inquilino.nombre_completo }}</a></td>
+        <td>{{ oc.fecha_ingreso|date:"d/m/Y" }}</td><td>{{ oc.fecha_salida|date:"d/m/Y"|default:"—" }}</td>
+        <td>{% insignia oc.estado oc.get_estado_display %}</td>
+      </tr>{% empty %}<tr><td colspan="4" class="text-secondary">Esta unidad no ha tenido ocupaciones.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div>
+  {% endif %}
+</div>
+{% endblock %}

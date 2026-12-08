@@ -1,16 +1,33 @@
-<div class="table-responsive"><table class="table bg-white align-middle apilable">
-  <thead><tr><th>Concepto</th><th>Periodo</th><th>Vence</th><th class="text-end">Importe</th><th class="text-end">Saldo</th><th>Estado</th><th></th></tr></thead>
+{% load vp %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card h-100 {% if saldo %}border-warning{% endif %}"><div class="card-body">
+    <div class="text-secondary">Saldo pendiente</div><div class="vp-cifra">{{ saldo|mxn }}</div>
+    <div class="small text-secondary">Las solicitudes en revisión no se descuentan.</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card h-100 {% if multa_en_curso %}border-danger{% endif %}"><div class="card-body">
+    <div class="text-secondary">Multas en curso</div><div class="vp-cifra">{{ multa_en_curso|mxn }}</div>
+    <div class="small text-secondary">{{ multa_diaria|mxn }} por día de atraso; se vuelven un cargo al ponerse al corriente.</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <div class="text-secondary">Depósito de garantía</div>
+    {% if deposito %}<div class="vp-cifra">{{ deposito.importe|mxn }}</div>
+      <div class="small text-secondary">{% if deposito.confirmado %}Confirmado · disponible {{ deposito.saldo_disponible|mxn }}{% else %}Sin confirmar{% endif %}</div>
+    {% else %}<div class="vp-cifra">—</div>{% endif %}
+  </div></div></div>
+</div>
+<div class="card mb-4">
+  <div class="card-header bg-transparent fw-semibold">Obligaciones</div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0 apilable">
+  <thead><tr><th>Concepto</th><th>Periodo</th><th>Vence</th><th class="vp-importe">Importe</th><th class="vp-importe">Saldo</th><th>Estado</th><th></th></tr></thead>
   <tbody>
-  {% for o in obligaciones %}<tr {% if o.vencida %}class="table-danger"{% endif %}>
-    <td data-col="Concepto">{{ o.get_concepto_display }}{% if o.es_proporcional %} <span class="badge text-bg-secondary">proporcional</span>{% endif %}
+  {% for o in obligaciones %}<tr>
+    <td data-col="Concepto">{{ o.get_concepto_display }}{% if o.es_proporcional %} <span class="badge text-bg-light border">proporcional</span>{% endif %}
       {% if o.descripcion %}<div class="small text-secondary">{{ o.descripcion }}</div>{% endif %}
-      {% if o.cubierto_deposito %}<div class="small">Cubierto con depósito: ${{ o.cubierto_deposito }}</div>{% endif %}</td>
+      {% if o.cubierto_deposito %}<div class="small text-secondary">Cubierto con depósito: {{ o.cubierto_deposito|mxn }}</div>{% endif %}</td>
     <td data-col="Periodo">{{ o.periodo|date:"m/Y" }}</td><td data-col="Vence">{{ o.fecha_vencimiento|date:"d/m/Y" }}</td>
-    <td data-col="Importe" class="text-end">${{ o.importe }}</td><td data-col="Saldo" class="text-end">${{ o.saldo }}</td><td data-col="Estado">{{ o.etiqueta }}</td>
-    <td>{% if o.estado == "pendiente" and not o.en_revision %}{% if user.es_admin %}<a href="{% url 'cobranza:registrar_admin' o.pk %}">Registrar pago</a>{% else %}<a class="btn btn-sm btn-primary" href="{% url 'cobranza:registrar' o.pk %}">Registrar pago</a>{% endif %}{% endif %}</td>
-  </tr>{% empty %}<tr><td colspan="7">Sin obligaciones.</td></tr>{% endfor %}
+    <td data-col="Importe" class="vp-importe">{{ o.importe|mxn }}</td><td data-col="Saldo" class="vp-importe">{{ o.saldo|mxn }}</td>
+    <td data-col="Estado">{% insignia o.etiqueta %}{% if o.fecha_liquidacion %}<div class="small text-secondary">{{ o.fecha_liquidacion|date:"d/m/Y" }}</div>{% endif %}</td>
+    <td class="text-end">{% if o.estado == "pendiente" and not o.en_revision %}{% if user.es_admin %}<a class="btn btn-sm btn-outline-primary" href="{% url 'cobranza:registrar_admin' o.pk %}">Registrar pago</a>{% else %}<a class="btn btn-sm btn-primary" href="{% url 'cobranza:registrar' o.pk %}">Registrar pago</a>{% endif %}{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="7" class="text-secondary">Sin obligaciones.</td></tr>{% endfor %}
   </tbody>
-</table></div>
-{% if multa_en_curso %}<div class="alert alert-warning">Multas acumuladas por atraso: <strong>${{ multa_en_curso }}</strong>. Se convierten en un cargo pagable cuando se liquiden los conceptos vencidos.</div>{% endif %}
-<p class="fs-5">Saldo pendiente: <strong>${{ saldo }}</strong></p>
-{% if deposito %}<p>Depósito: ${{ deposito.importe }} · {% if deposito.confirmado %}confirmado, disponible ${{ deposito.saldo_disponible }}{% else %}sin confirmar{% endif %}</p>{% endif %}
+</table></div></div>

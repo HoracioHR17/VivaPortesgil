@@ -51,8 +51,10 @@ class UnidadFormView(AdminRequeridoMixin, View):
         return self._render(request, form, pk)
 
     def _render(self, request, form, pk):
-        titulo = "Editar unidad" if pk else "Nueva unidad"
-        return render(request, "formulario.html", {"form": form, "titulo": titulo, "volver": "inmuebles:unidades"})
+        # El historial de ocupaciones se conserva y se consulta desde la unidad (RN-18).
+        ocupaciones = form.instance.ocupaciones.select_related("inquilino") if pk else None
+        return render(request, "inmuebles/unidad.html", {"form": form, "unidad": form.instance if pk else None,
+                                                          "ocupaciones": ocupaciones})
 
 
 class InquilinoListView(AdminRequeridoMixin, ListView):

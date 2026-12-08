@@ -1,23 +1,45 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<h1 class="h4 user-select-all">{{ s.referencia }}</h1>
-<p>{{ s.obligacion.ocupacion.unidad.clave }} · {{ s.obligacion.ocupacion.inquilino.nombre_completo }}<br>
-{{ s.obligacion.get_concepto_display }} {{ s.periodo|date:"m/Y" }} · ${{ s.importe_declarado }}<br>
-Fecha declarada: {{ s.fecha_declarada|date:"d/m/Y" }} · registrada {{ s.fecha_registro|date:"d/m/Y H:i" }}<br>
-Estado: <strong>{{ s.get_estado_display }}</strong>{% if s.motivo_rechazo %} · {{ s.motivo_rechazo }}{% endif %}</p>
-{% if s.observaciones %}<p>Observaciones: {{ s.observaciones }}</p>{% endif %}
-{% if s.estado == "en_revision" %}
-<div class="alert alert-info">Localice en el correo el comprobante con esta referencia y verifique el abono en el banco antes de confirmar.</div>
-<div class="row g-3">
-  <div class="col-md-6"><div class="card"><div class="card-body">
-    <form method="post" action="{% url 'cobranza:confirmar' s.pk %}">{% csrf_token %}{% include "campos.html" %}<button class="btn btn-success">Confirmar pago</button></form>
-  </div></div></div>
-  <div class="col-md-6"><div class="card"><div class="card-body">
-    <form method="post" action="{% url 'cobranza:rechazar' s.pk %}">{% csrf_token %}
-      <label class="form-label" for="motivo">Motivo del rechazo</label><textarea name="motivo" id="motivo" rows="2" required></textarea>
-      <button class="btn btn-outline-danger mt-2">Rechazar</button></form>
-  </div></div></div>
+<nav aria-label="Ruta"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'cobranza:solicitudes' %}">Solicitudes de pago</a></li>
+  <li class="breadcrumb-item active">{{ s.referencia }}</li></ol></nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0 font-monospace user-select-all">{{ s.referencia }}</h1>{% insignia s.estado s.get_estado_display %}
 </div>
-{% endif %}
-<p class="mt-3"><a href="{% url 'cobranza:cuenta' s.obligacion.ocupacion.pk %}">Ver estado de cuenta</a></p>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h6 text-secondary text-uppercase">Solicitud</h2>
+    <dl class="row mb-0">
+      <dt class="col-5 fw-normal text-secondary">Inquilino</dt><dd class="col-7">{{ s.obligacion.ocupacion.inquilino.nombre_completo }}</dd>
+      <dt class="col-5 fw-normal text-secondary">Unidad</dt><dd class="col-7">{{ s.obligacion.ocupacion.unidad.clave }}</dd>
+      <dt class="col-5 fw-normal text-secondary">Concepto</dt><dd class="col-7">{{ s.obligacion.get_concepto_display }} {{ s.periodo|date:"m/Y" }}</dd>
+      <dt class="col-5 fw-normal text-secondary">Importe declarado</dt><dd class="col-7 fw-semibold">{{ s.importe_declarado|mxn }}</dd>
+      <dt class="col-5 fw-normal text-secondary">Fecha declarada de pago</dt><dd class="col-7">{{ s.fecha_declarada|date:"d/m/Y" }}</dd>
+      <dt class="col-5 fw-normal text-secondary">Fecha de registro</dt><dd class="col-7">{{ s.fecha_registro|date:"d/m/Y H:i" }}</dd>
+      {% if s.fecha_validacion %}<dt class="col-5 fw-normal text-secondary">Fecha de validación</dt><dd class="col-7">{{ s.fecha_validacion|date:"d/m/Y H:i" }} · {{ s.validado_por.correo }}</dd>{% endif %}
+      {% if s.observaciones %}<dt class="col-5 fw-normal text-secondary">Observaciones</dt><dd class="col-7">{{ s.observaciones }}</dd>{% endif %}
+      {% if s.motivo_rechazo %}<dt class="col-5 fw-normal text-secondary">Motivo del rechazo</dt><dd class="col-7 text-danger">{{ s.motivo_rechazo }}</dd>{% endif %}
+    </dl>
+  </div></div></div>
+  {% if s.estado == "en_revision" %}
+  <div class="col-lg-6">
+    <div class="alert alert-info" role="alert">Localice en el correo el comprobante con esta referencia y verifique el abono en el banco antes de confirmar.</div>
+    <div class="card border-success mb-3"><div class="card-body">
+      <h2 class="h6">Confirmar pago</h2>
+      <form method="post" action="{% url 'cobranza:confirmar' s.pk %}"
+            data-confirmar="¿Confirmar el pago {{ s.referencia }} por {{ s.importe_declarado|mxn }}? La obligación quedará pagada.">{% csrf_token %}
+        {% include "campos.html" %}<button class="btn btn-success">Confirmar pago</button></form>
+    </div></div>
+    <div class="card border-danger"><div class="card-body">
+      <h2 class="h6">Rechazar solicitud</h2>
+      <form method="post" action="{% url 'cobranza:rechazar' s.pk %}"
+            data-confirmar="¿Rechazar la solicitud {{ s.referencia }}? La obligación seguirá pendiente y el inquilino deberá registrar otra.">{% csrf_token %}
+        <label class="form-label" for="motivo">Motivo del rechazo <span class="text-danger" title="Obligatorio">*</span></label>
+        <textarea class="form-control" name="motivo" id="motivo" rows="2" placeholder="Por ejemplo: comprobante ilegible, importe incorrecto, pago no identificado" required></textarea>
+        <button class="btn btn-outline-danger mt-2">Rechazar</button></form>
+    </div></div>
+  </div>
+  {% endif %}
+</div>
+<p class="mt-3"><a href="{% url 'cobranza:cuenta' s.obligacion.ocupacion.pk %}">Ver estado de cuenta de {{ s.obligacion.ocupacion.unidad.clave }}</a></p>
 {% endblock %}

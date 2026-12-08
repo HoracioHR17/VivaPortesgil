@@ -1,19 +1,25 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<div class="card mx-auto tarjeta-form"><div class="card-body">
-  <h1 class="h4">{{ titulo }}</h1><p>{{ inquilino.nombre_completo }}</p>
+<nav aria-label="Ruta"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'inmuebles:inquilinos' %}">Inquilinos</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'inmuebles:inquilino' inquilino.pk %}">{{ inquilino.nombre_completo }}</a></li>
+  <li class="breadcrumb-item active">{{ titulo }}</li></ol></nav>
+<div class="card vp-estrecho"><div class="card-body p-4">
+  <h1 class="h4 mb-3">{{ titulo }}</h1>
   <form method="post" novalidate>{% csrf_token %}{% include "campos.html" %}
     {% if desglose %}
       {% if desglose.filas %}
-      <table class="table table-sm"><thead><tr><th>Concepto</th><th class="text-end">Importe (MXN)</th></tr></thead><tbody>
-        {% for concepto, importe in desglose.filas %}<tr><td>{{ concepto }}</td><td class="text-end">{{ importe }}</td></tr>{% endfor %}
-        <tr class="fw-bold"><td>Total a pagar</td><td class="text-end">{{ desglose.total }}</td></tr>
+      <h2 class="h6 mt-4">Importes de ingreso</h2>
+      <table class="table table-sm"><thead><tr><th>Concepto</th><th class="vp-importe">Importe (MXN)</th></tr></thead><tbody>
+        {% for concepto, importe in desglose.filas %}<tr><td>{{ concepto }}</td><td class="vp-importe">{{ importe|mxn }}</td></tr>{% endfor %}
+        <tr class="fw-bold table-light"><td>Total a pagar</td><td class="vp-importe">{{ desglose.total|mxn }}</td></tr>
       </tbody></table>
+      <p class="form-text">El depósito equivale a una renta completa. La renta y los servicios del primer mes son proporcionales a los días de ocupación.</p>
       <button class="btn btn-primary" name="paso" value="guardar">Reservar unidad</button>
       {% endif %}
-      <button class="btn btn-outline-secondary" name="paso" value="calcular">Calcular importes</button>
+      <button class="btn btn-outline-primary" name="paso" value="calcular">Calcular importes</button>
     {% else %}
-      <p class="form-text">El inquilino ya vive en la unidad: no se generan cobros de ingreso ni deudas anteriores al inicio del control.</p>
+      <div class="alert alert-info" role="alert">El inquilino ya vive en la unidad: no se generan cobros de ingreso ni deudas anteriores al inicio del control.</div>
       <button class="btn btn-primary" name="paso" value="guardar">Incorporar</button>
     {% endif %}
     <a class="btn btn-link" href="{% url 'inmuebles:inquilino' inquilino.pk %}">Cancelar</a>

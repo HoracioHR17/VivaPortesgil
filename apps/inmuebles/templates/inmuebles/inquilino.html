@@ -1,31 +1,53 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<h1 class="h4 mb-3">{{ inquilino.nombre_completo }}</h1>
+<nav aria-label="Ruta"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'inmuebles:inquilinos' %}">Inquilinos</a></li>
+  <li class="breadcrumb-item active">{{ inquilino.nombre_completo }}</li></ol></nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ inquilino.nombre_completo }}</h1>{% insignia inquilino.estado inquilino.get_estado_display %}
+</div>
 <div class="row g-3">
-  <div class="col-lg-7"><div class="card"><div class="card-body">
-    <h2 class="h6">Datos de contacto</h2>
+  <div class="col-lg-7"><div class="card h-100"><div class="card-body p-4">
+    <h2 class="h5">Datos de contacto</h2>
     <form method="post" novalidate>{% csrf_token %}{% include "campos.html" %}<button class="btn btn-primary">Guardar</button></form>
+    <p class="form-text mb-0">Registrado el {{ inquilino.fecha_registro|date:"d/m/Y" }}.</p>
   </div></div></div>
-  <div class="col-lg-5"><div class="card"><div class="card-body">
-    <h2 class="h6">Cuenta de acceso</h2>
-    <p>Usuario: {{ inquilino.usuario.correo }}<br>Estado: {{ inquilino.usuario.activo|yesno:"Activa,Desactivada" }}</p>
-    <form method="post" action="{% url 'inmuebles:password_temporal' inquilino.pk %}" class="mb-3">{% csrf_token %}
+  <div class="col-lg-5"><div class="card h-100"><div class="card-body p-4">
+    <h2 class="h5">Cuenta de acceso</h2>
+    <dl class="row mb-3">
+      <dt class="col-4 fw-normal text-secondary">Usuario</dt><dd class="col-8">{{ inquilino.usuario.correo }}</dd>
+      <dt class="col-4 fw-normal text-secondary">Estado</dt>
+      <dd class="col-8">{% if inquilino.usuario.activo %}{% insignia "activo" "Activa" %}{% else %}{% insignia "inactiva" "Desactivada" %}{% endif %}</dd>
+    </dl>
+    <h3 class="h6">Recuperar acceso</h3>
+    <form method="post" action="{% url 'inmuebles:password_temporal' inquilino.pk %}" class="mb-4"
+          data-confirmar="¿Emitir una contraseña temporal? La contraseña actual dejará de funcionar.">{% csrf_token %}
       <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="identidad_verificada" value="si" id="verif" required>
         <label class="form-check-label" for="verif">Verifiqué su identidad por teléfono</label></div>
       <button class="btn btn-outline-primary">Emitir contraseña temporal</button>
     </form>
-    <form method="post" action="{% url 'inmuebles:estado_cuenta_usuario' inquilino.pk %}">{% csrf_token %}
+    <form method="post" action="{% url 'inmuebles:estado_cuenta_usuario' inquilino.pk %}"
+          {% if inquilino.usuario.activo %}data-confirmar="¿Desactivar la cuenta? El inquilino no podrá iniciar sesión; su historial se conserva."{% endif %}>{% csrf_token %}
       <input type="hidden" name="activo" value="{{ inquilino.usuario.activo|yesno:'no,si' }}">
       <button class="btn btn-outline-{{ inquilino.usuario.activo|yesno:'danger,success' }}">{{ inquilino.usuario.activo|yesno:"Desactivar cuenta,Activar cuenta" }}</button>
     </form>
   </div></div></div>
 </div>
-<div class="card mt-3"><div class="card-body">
-  <h2 class="h6">Ocupaciones</h2>
-  {% for oc in inquilino.ocupaciones.all %}
-    <div><a href="{% url 'cobranza:cuenta' oc.pk %}">{{ oc.unidad.clave }}</a> · ingreso {{ oc.fecha_ingreso|date:"d/m/Y" }} · {{ oc.get_estado_display }}</div>
-  {% empty %}<p class="text-secondary">Sin ocupaciones.</p>{% endfor %}
-  <a class="btn btn-primary mt-2" href="{% url 'ocupaciones:nueva' inquilino.pk %}">Nueva ocupación</a>
-  <a class="btn btn-outline-secondary mt-2" href="{% url 'ocupaciones:existente' inquilino.pk %}">Incorporar arrendamiento existente</a>
-</div></div>
+<div class="card mt-3">
+  <div class="card-header bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="fw-semibold">Historial de ocupaciones</span>
+    <span class="d-flex gap-2">
+      <a class="btn btn-sm btn-primary" href="{% url 'ocupaciones:nueva' inquilino.pk %}">Nueva ocupación</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'ocupaciones:existente' inquilino.pk %}">Incorporar arrendamiento existente</a>
+    </span>
+  </div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Unidad</th><th>Ingreso</th><th>Salida</th><th>Estado</th><th></th></tr></thead>
+    <tbody>{% for oc in inquilino.ocupaciones.all %}<tr>
+      <td class="fw-semibold">{{ oc.unidad.clave }}</td><td>{{ oc.fecha_ingreso|date:"d/m/Y" }}</td><td>{{ oc.fecha_salida|date:"d/m/Y"|default:"—" }}</td>
+      <td>{% insignia oc.estado oc.get_estado_display %}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'cobranza:cuenta' oc.pk %}">Estado de cuenta</a></td>
+    </tr>{% empty %}<tr><td colspan="5" class="text-secondary">Sin ocupaciones.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
 {% endblock %}

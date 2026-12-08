@@ -1,9 +1,17 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<div class="card mx-auto tarjeta-form"><div class="card-body">
+<div class="card vp-estrecho"><div class="card-body p-4">
   <h1 class="h4">Registrar pago</h1>
-  <p>{{ ob.ocupacion.unidad.clave }} · {{ ob.get_concepto_display }} {{ ob.periodo|date:"m/Y" }} · saldo ${{ ob.saldo }}</p>
-  <p class="form-text">Haga primero la transferencia. Al guardar se genera la referencia; el pago queda en revisión hasta que el administrador lo confirme.</p>
-  <form method="post" novalidate>{% csrf_token %}{% include "campos.html" %}<button class="btn btn-primary">Generar referencia</button></form>
+  <dl class="row">
+    <dt class="col-4 fw-normal text-secondary">Unidad</dt><dd class="col-8">{{ ob.ocupacion.unidad.clave }}</dd>
+    <dt class="col-4 fw-normal text-secondary">Concepto</dt><dd class="col-8">{{ ob.get_concepto_display }} {{ ob.periodo|date:"m/Y" }}</dd>
+    <dt class="col-4 fw-normal text-secondary">Importe a cubrir</dt><dd class="col-8 fw-semibold">{{ ob.saldo|mxn }}</dd>
+  </dl>
+  <div class="alert alert-info" role="alert">Haga primero la transferencia por el importe completo: no se aceptan abonos parciales. Al guardar se genera la referencia y el pago queda en revisión hasta que el administrador lo confirme.</div>
+  <form method="post" novalidate>{% csrf_token %}{% include "campos.html" %}
+    <button class="btn btn-primary">Generar referencia</button>
+    <a class="btn btn-link" href="{% if user.es_admin %}{% url 'cobranza:cuenta' ob.ocupacion.pk %}{% else %}{% url 'cobranza:mi_cuenta' %}{% endif %}">Cancelar</a>
+  </form>
 </div></div>
 {% endblock %}

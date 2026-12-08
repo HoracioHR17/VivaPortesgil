@@ -1,7 +1,9 @@
 {% extends "base.html" %}
-{% block contenido %}
-<div class="card mx-auto tarjeta-acceso mt-5"><div class="card-body">
-  <h1 class="h4 mb-3">Viva Portesgil</h1>
+{% block publico %}
+<div class="card mx-auto vp-acceso mt-5"><div class="card-body p-4">
+  <h1 class="h3 mb-1">Viva Portesgil</h1>
+  <p class="text-secondary">Inicie sesión con su correo y contraseña.</p>
   <form method="post" novalidate>{% csrf_token %}{% include "campos.html" %}<button class="btn btn-primary w-100">Iniciar sesión</button></form>
+  <p class="form-text mt-3 mb-0">¿Olvidó su contraseña? Llame al administrador: verificará su identidad y le dará una contraseña temporal.</p>
 </div></div>
 {% endblock %}

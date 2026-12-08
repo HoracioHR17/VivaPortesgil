@@ -1,50 +1,103 @@
 {% extends "base.html" %}
+{% load vp %}
 {% block contenido %}
-<h1 class="h4">Baja y depósito · {{ oc.unidad.clave }} · {{ oc.inquilino.nombre_completo }}</h1>
-<p><a href="{% url 'cobranza:cuenta' oc.pk %}">Volver al estado de cuenta</a> · {{ oc.get_estado_display }}{% if baja %} · cita {{ baja.fecha_cita|date:"d/m/Y H:i" }}{% endif %}</p>
-{% if deposito %}<p>Depósito disponible: <strong>${{ deposito.saldo_disponible }}</strong> de ${{ deposito.importe }} · Adeudo pendiente: <strong>${{ total }}</strong></p>{% endif %}
+<nav aria-label="Ruta"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'ocupaciones:lista' %}">Ocupaciones</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'cobranza:cuenta' oc.pk %}">{{ oc.unidad.clave }}</a></li>
+  <li class="breadcrumb-item active">Baja y depósito</li></ol></nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+  <h1 class="h3 mb-0">Baja y depósito · {{ oc.unidad.clave }}</h1>{% insignia oc.estado oc.get_estado_display %}
+</div>
+<p class="text-secondary">{{ oc.inquilino.nombre_completo }}{% if baja %} · cita de entrega {{ baja.fecha_cita|date:"d/m/Y H:i" }}{% endif %}</p>
 
-{% if oc.estado == "activa" %}
-<div class="card mb-3"><div class="card-body"><h2 class="h6">Iniciar baja</h2>
-  <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="iniciar">
-    <label class="form-label" for="cita">Fecha y hora de la cita de entrega</label><input type="datetime-local" name="fecha_cita" id="cita" required>
-    <button class="btn btn-warning mt-2">Iniciar baja</button></form>
-</div></div>
+{% if deposito %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><div class="text-secondary">Depósito confirmado</div><div class="vp-cifra">{{ deposito.importe|mxn }}</div></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><div class="text-secondary">Saldo disponible del depósito</div><div class="vp-cifra">{{ deposito.saldo_disponible|mxn }}</div></div></div></div>
+  <div class="col-md-4"><div class="card h-100 {% if total %}border-warning{% endif %}"><div class="card-body"><div class="text-secondary">Adeudos y daños pendientes</div><div class="vp-cifra">{{ total|mxn }}</div></div></div></div>
+</div>
 {% endif %}
-{% if oc.estado == "en_baja" %}
-<div class="card mb-3"><div class="card-body"><h2 class="h6">Inspección</h2>
-  <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="inspeccion">
-    <textarea name="resultado" rows="3" required>{{ baja.resultado_inspeccion }}</textarea><button class="btn btn-primary mt-2">Guardar inspección</button></form>
-</div></div>
-{% endif %}
-{% if oc.estado == "activa" or oc.estado == "en_baja" %}
-<div class="card mb-3"><div class="card-body"><h2 class="h6">Registrar cargo por daño</h2>
-  <form method="post" class="row g-2">{% csrf_token %}<input type="hidden" name="accion" value="dano">
-    <div class="col-md-3"><input type="number" step="0.01" min="0.01" name="importe" placeholder="Importe" required></div>
-    <div class="col-md-7"><input name="justificacion" placeholder="Justificación y evidencia revisada" required></div>
-    <div class="col-md-2"><button class="btn btn-outline-primary">Registrar</button></div></form>
-</div></div>
-{% endif %}
-{% if oc.estado == "en_baja" %}
-<div class="card mb-3"><div class="card-body"><h2 class="h6">Aplicar depósito</h2>
-  <form method="post" class="row g-2">{% csrf_token %}<input type="hidden" name="accion" value="aplicar">
-    <div class="col-md-5"><select name="obligacion" required>{% for o in pendientes %}<option value="{{ o.pk }}">{{ o.get_concepto_display }} {{ o.periodo|date:"m/Y" }} · ${{ o.saldo }}</option>{% endfor %}</select></div>
-    <div class="col-md-2"><input type="number" step="0.01" min="0.01" name="importe" placeholder="Importe" required></div>
-    <div class="col-md-3"><input name="motivo" placeholder="Nota"></div>
-    <div class="col-md-2"><button class="btn btn-outline-primary">Aplicar</button></div></form>
-</div></div>
-<div class="card mb-3 border-danger"><div class="card-body"><h2 class="h6">Completar baja</h2>
-  <p class="small">El remanente del depósito se registra como devolución. Un adeudo mayor que el depósito queda como saldo por cobrar.</p>
-  <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="completar">
-    <div class="form-check"><input class="form-check-input" type="checkbox" name="entrega" value="si" id="entrega" required><label class="form-check-label" for="entrega">La unidad fue entregada</label></div>
-    <label class="form-label mt-2" for="eu">La unidad queda</label><select name="estado_unidad" id="eu"><option value="disponible">Disponible</option><option value="mantenimiento">En mantenimiento</option></select>
-    <button class="btn btn-danger mt-2">Completar baja</button></form>
-</div></div>
-{% endif %}
+
 {% if baja.estado == "completada" %}
-<div class="alert alert-secondary">Cerrada el {{ baja.fecha_cierre|date:"d/m/Y" }} · daños ${{ baja.danos_total }} · depósito aplicado ${{ baja.deposito_aplicado }} · adeudo ${{ baja.adeudo_total }} ·
-  resultado ${{ baja.saldo_resultante }} (positivo: devolver; negativo: por cobrar)<br>Inspección: {{ baja.resultado_inspeccion }}</div>
+<div class="card border-success mb-3"><div class="card-body">
+  <h2 class="h5">Baja completada el {{ baja.fecha_cierre|date:"d/m/Y" }}</h2>
+  <dl class="row mb-0">
+    <dt class="col-sm-4 fw-normal text-secondary">Inspección</dt><dd class="col-sm-8">{{ baja.resultado_inspeccion }}</dd>
+    <dt class="col-sm-4 fw-normal text-secondary">Daños registrados</dt><dd class="col-sm-8">{{ baja.danos_total|mxn }}</dd>
+    <dt class="col-sm-4 fw-normal text-secondary">Depósito aplicado</dt><dd class="col-sm-8">{{ baja.deposito_aplicado|mxn }}</dd>
+    <dt class="col-sm-4 fw-normal text-secondary">Adeudo sin cubrir</dt><dd class="col-sm-8">{{ baja.adeudo_total|mxn }}</dd>
+    <dt class="col-sm-4 fw-normal text-secondary">Resultado</dt>
+    <dd class="col-sm-8 fw-semibold">{{ baja.saldo_resultante|mxn }} {% if baja.saldo_resultante < 0 %}(por cobrar al inquilino){% elif baja.saldo_resultante > 0 %}(a devolver al inquilino){% else %}(sin saldo){% endif %}</dd>
+  </dl>
+</div></div>
 {% endif %}
-{% if movimientos %}<h2 class="h6">Movimientos del depósito</h2>
-{% for m in movimientos %}<div>{{ m.fecha|date:"d/m/Y" }} · {{ m.get_tipo_display }} · ${{ m.importe }} · {{ m.motivo }}</div>{% endfor %}{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    {% if oc.estado == "activa" %}
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h5">1. Iniciar baja</h2>
+      <form method="post" data-confirmar="¿Iniciar la baja de {{ oc.inquilino.nombre_completo }} en {{ oc.unidad.clave }}?">{% csrf_token %}<input type="hidden" name="accion" value="iniciar">
+        <label class="form-label" for="cita">Fecha y hora de la cita de entrega <span class="text-danger" title="Obligatorio">*</span></label>
+        <input class="form-control" type="datetime-local" name="fecha_cita" id="cita" required>
+        <button class="btn btn-warning mt-3">Iniciar baja</button></form>
+    </div></div>
+    {% endif %}
+    {% if oc.estado == "en_baja" %}
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h5">2. Inspección de la unidad {% if baja.estado == "inspeccionada" %}{% insignia "inspeccionada" "Registrada" %}{% endif %}</h2>
+      <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="inspeccion">
+        <label class="form-label" for="resultado">Estado en que se entrega la unidad <span class="text-danger" title="Obligatorio">*</span></label>
+        <textarea class="form-control" name="resultado" id="resultado" rows="3" required>{{ baja.resultado_inspeccion }}</textarea>
+        <button class="btn btn-primary mt-3">Guardar inspección</button></form>
+    </div></div>
+    {% endif %}
+    {% if oc.estado == "activa" or oc.estado == "en_baja" %}
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h5">{% if oc.estado == "en_baja" %}3. {% endif %}Registrar cargo por daño</h2>
+      <form method="post" class="row g-2">{% csrf_token %}<input type="hidden" name="accion" value="dano">
+        <div class="col-sm-4"><label class="form-label" for="dano-importe">Importe (MXN) <span class="text-danger" title="Obligatorio">*</span></label>
+          <input class="form-control" type="number" step="0.01" min="0.01" name="importe" id="dano-importe" required></div>
+        <div class="col-sm-8"><label class="form-label" for="dano-just">Justificación y evidencia revisada <span class="text-danger" title="Obligatorio">*</span></label>
+          <input class="form-control" name="justificacion" id="dano-just" required></div>
+        <div class="col-12"><button class="btn btn-outline-primary">Registrar daño</button></div></form>
+    </div></div>
+    {% endif %}
+  </div>
+  <div class="col-lg-6">
+    {% if oc.estado == "en_baja" %}
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h5">4. Aplicar depósito</h2>
+      {% if pendientes %}
+      <form method="post" class="row g-2" data-confirmar="¿Aplicar el depósito a este adeudo? El movimiento queda registrado y no se puede deshacer.">{% csrf_token %}<input type="hidden" name="accion" value="aplicar">
+        <div class="col-12"><label class="form-label" for="ap-ob">Adeudo o daño que se cubre <span class="text-danger" title="Obligatorio">*</span></label>
+          <select class="form-select" name="obligacion" id="ap-ob" required>{% for o in pendientes %}<option value="{{ o.pk }}">{{ o.get_concepto_display }} {{ o.periodo|date:"m/Y" }} · {{ o.saldo|mxn }}</option>{% endfor %}</select></div>
+        <div class="col-sm-4"><label class="form-label" for="ap-imp">Importe (MXN) <span class="text-danger" title="Obligatorio">*</span></label>
+          <input class="form-control" type="number" step="0.01" min="0.01" name="importe" id="ap-imp" required></div>
+        <div class="col-sm-8"><label class="form-label" for="ap-nota">Nota</label><input class="form-control" name="motivo" id="ap-nota"></div>
+        <div class="col-12"><button class="btn btn-outline-primary">Aplicar depósito</button></div></form>
+      <p class="form-text mb-0">No puede aplicarse más que el saldo disponible ni más que el saldo del adeudo.</p>
+      {% else %}<p class="text-secondary mb-0">No hay adeudos ni daños pendientes.</p>{% endif %}
+    </div></div>
+    <div class="card border-danger mb-3"><div class="card-body">
+      <h2 class="h5">5. Completar baja</h2>
+      <p class="small text-secondary">El remanente del depósito se registra como devolución. Un adeudo mayor que el depósito queda como saldo por cobrar. El historial del arrendamiento se conserva.</p>
+      <form method="post" data-confirmar="¿Completar la baja? La ocupación quedará finalizada y la unidad se liberará. Esta operación no se puede deshacer.">{% csrf_token %}<input type="hidden" name="accion" value="completar">
+        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="entrega" value="si" id="entrega" required><label class="form-check-label" for="entrega">La unidad fue entregada <span class="text-danger" title="Obligatorio">*</span></label></div>
+        <label class="form-label" for="eu">La unidad queda</label>
+        <select class="form-select" name="estado_unidad" id="eu"><option value="disponible">Disponible</option><option value="mantenimiento">En mantenimiento</option></select>
+        <button class="btn btn-danger mt-3">Completar baja</button></form>
+    </div></div>
+    {% endif %}
+    {% if movimientos %}
+    <div class="card">
+      <div class="card-header bg-transparent fw-semibold">Movimientos del depósito</div>
+      <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Fecha</th><th>Tipo</th><th class="vp-importe">Importe</th><th>Motivo</th></tr></thead>
+        <tbody>{% for m in movimientos %}<tr><td>{{ m.fecha|date:"d/m/Y" }}</td><td>{{ m.get_tipo_display }}</td><td class="vp-importe">{{ m.importe|mxn }}</td><td>{{ m.motivo }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% if oc.estado != "activa" and oc.estado != "en_baja" and not baja %}<div class="alert alert-info" role="alert">Esta ocupación no tiene un proceso de baja.</div>{% endif %}
 {% endblock %}
