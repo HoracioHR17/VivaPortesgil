@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4">Mis solicitudes</h1>
+<p>Envíe cada comprobante a <strong>{{ correo }}</strong> con la referencia en el asunto.</p>
+<div class="table-responsive"><table class="table bg-white">
+  <thead><tr><th>Referencia</th><th>Concepto</th><th>Importe</th><th>Registrada</th><th>Estado</th></tr></thead>
+  <tbody>{% for s in solicitudes %}<tr>
+    <td class="user-select-all">{{ s.referencia }}</td><td>{{ s.obligacion.get_concepto_display }} {{ s.periodo|date:"m/Y" }}</td><td>${{ s.importe_declarado }}</td>
+    <td>{{ s.fecha_registro|date:"d/m/Y H:i" }}</td><td>{{ s.get_estado_display }}{% if s.motivo_rechazo %}<div class="small text-danger">{{ s.motivo_rechazo }}</div>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="5">Registre un pago desde su estado de cuenta.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+<div class="table-responsive"><table class="table bg-white align-middle apilable">
+  <thead><tr><th>Concepto</th><th>Periodo</th><th>Vence</th><th class="text-end">Importe</th><th class="text-end">Saldo</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for o in obligaciones %}<tr {% if o.vencida %}class="table-danger"{% endif %}>
+    <td data-col="Concepto">{{ o.get_concepto_display }}{% if o.es_proporcional %} <span class="badge text-bg-secondary">proporcional</span>{% endif %}
+      {% if o.descripcion %}<div class="small text-secondary">{{ o.descripcion }}</div>{% endif %}
+      {% if o.cubierto_deposito %}<div class="small">Cubierto con depósito: ${{ o.cubierto_deposito }}</div>{% endif %}</td>
+    <td data-col="Periodo">{{ o.periodo|date:"m/Y" }}</td><td data-col="Vence">{{ o.fecha_vencimiento|date:"d/m/Y" }}</td>
+    <td data-col="Importe" class="text-end">${{ o.importe }}</td><td data-col="Saldo" class="text-end">${{ o.saldo }}</td><td data-col="Estado">{{ o.etiqueta }}</td>
+    <td>{% if o.estado == "pendiente" and not o.en_revision %}{% if user.es_admin %}<a href="{% url 'cobranza:registrar_admin' o.pk %}">Registrar pago</a>{% else %}<a class="btn btn-sm btn-primary" href="{% url 'cobranza:registrar' o.pk %}">Registrar pago</a>{% endif %}{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="7">Sin obligaciones.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% if multa_en_curso %}<div class="alert alert-warning">Multas acumuladas por atraso: <strong>${{ multa_en_curso }}</strong>. Se convierten en un cargo pagable cuando se liquiden los conceptos vencidos.</div>{% endif %}
+<p class="fs-5">Saldo pendiente: <strong>${{ saldo }}</strong></p>
+{% if deposito %}<p>Depósito: ${{ deposito.importe }} · {% if deposito.confirmado %}confirmado, disponible ${{ deposito.saldo_disponible }}{% else %}sin confirmar{% endif %}</p>{% endif %}

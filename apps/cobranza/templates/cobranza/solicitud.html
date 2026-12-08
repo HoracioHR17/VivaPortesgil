@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 user-select-all">{{ s.referencia }}</h1>
+<p>{{ s.obligacion.ocupacion.unidad.clave }} · {{ s.obligacion.ocupacion.inquilino.nombre_completo }}<br>
+{{ s.obligacion.get_concepto_display }} {{ s.periodo|date:"m/Y" }} · ${{ s.importe_declarado }}<br>
+Fecha declarada: {{ s.fecha_declarada|date:"d/m/Y" }} · registrada {{ s.fecha_registro|date:"d/m/Y H:i" }}<br>
+Estado: <strong>{{ s.get_estado_display }}</strong>{% if s.motivo_rechazo %} · {{ s.motivo_rechazo }}{% endif %}</p>
+{% if s.observaciones %}<p>Observaciones: {{ s.observaciones }}</p>{% endif %}
+{% if s.estado == "en_revision" %}
+<div class="alert alert-info">Localice en el correo el comprobante con esta referencia y verifique el abono en el banco antes de confirmar.</div>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card"><div class="card-body">
+    <form method="post" action="{% url 'cobranza:confirmar' s.pk %}">{% csrf_token %}{% include "campos.html" %}<button class="btn btn-success">Confirmar pago</button></form>
+  </div></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-body">
+    <form method="post" action="{% url 'cobranza:rechazar' s.pk %}">{% csrf_token %}
+      <label class="form-label" for="motivo">Motivo del rechazo</label><textarea name="motivo" id="motivo" rows="2" required></textarea>
+      <button class="btn btn-outline-danger mt-2">Rechazar</button></form>
+  </div></div></div>
+</div>
+{% endif %}
+<p class="mt-3"><a href="{% url 'cobranza:cuenta' s.obligacion.ocupacion.pk %}">Ver estado de cuenta</a></p>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4">Mis reportes</h1>
+{% if puede %}<p><a class="btn btn-primary" href="{% url 'mantenimiento:nuevo' %}">Nuevo reporte</a></p>{% endif %}
+{% for r in reportes %}
+<div class="card mb-2"><div class="card-body">
+  <strong>#{{ r.pk }} · {{ r.get_estado_display }}</strong> · {{ r.creado|date:"d/m/Y" }}<br>{{ r.descripcion }}
+  {% if r.evidencia %}<br><a href="{% url 'mantenimiento:evidencia' r.pk %}">Ver fotografía</a>{% endif %}
+  {% for s in r.seguimientos.all %}<div class="small text-secondary">{{ s.fecha|date:"d/m/Y" }} · {{ s.get_estado_nuevo_display }}{% if s.nota %}: {{ s.nota }}{% endif %}</div>{% endfor %}
+</div></div>
+{% empty %}<p>No ha enviado reportes.</p>{% endfor %}
+{% endblock %}

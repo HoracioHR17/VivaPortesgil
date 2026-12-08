@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 mb-3">{{ inquilino.nombre_completo }}</h1>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    <h2 class="h6">Datos de contacto</h2>
+    <form method="post" novalidate>{% csrf_token %}{% include "campos.html" %}<button class="btn btn-primary">Guardar</button></form>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-body">
+    <h2 class="h6">Cuenta de acceso</h2>
+    <p>Usuario: {{ inquilino.usuario.correo }}<br>Estado: {{ inquilino.usuario.activo|yesno:"Activa,Desactivada" }}</p>
+    <form method="post" action="{% url 'inmuebles:password_temporal' inquilino.pk %}" class="mb-3">{% csrf_token %}
+      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="identidad_verificada" value="si" id="verif" required>
+        <label class="form-check-label" for="verif">Verifiqué su identidad por teléfono</label></div>
+      <button class="btn btn-outline-primary">Emitir contraseña temporal</button>
+    </form>
+    <form method="post" action="{% url 'inmuebles:estado_cuenta_usuario' inquilino.pk %}">{% csrf_token %}
+      <input type="hidden" name="activo" value="{{ inquilino.usuario.activo|yesno:'no,si' }}">
+      <button class="btn btn-outline-{{ inquilino.usuario.activo|yesno:'danger,success' }}">{{ inquilino.usuario.activo|yesno:"Desactivar cuenta,Activar cuenta" }}</button>
+    </form>
+  </div></div></div>
+</div>
+<div class="card mt-3"><div class="card-body">
+  <h2 class="h6">Ocupaciones</h2>
+  {% for oc in inquilino.ocupaciones.all %}
+    <div><a href="{% url 'cobranza:cuenta' oc.pk %}">{{ oc.unidad.clave }}</a> · ingreso {{ oc.fecha_ingreso|date:"d/m/Y" }} · {{ oc.get_estado_display }}</div>
+  {% empty %}<p class="text-secondary">Sin ocupaciones.</p>{% endfor %}
+  <a class="btn btn-primary mt-2" href="{% url 'ocupaciones:nueva' inquilino.pk %}">Nueva ocupación</a>
+  <a class="btn btn-outline-secondary mt-2" href="{% url 'ocupaciones:existente' inquilino.pk %}">Incorporar arrendamiento existente</a>
+</div></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4">Obligaciones vencidas</h1>
+<div class="table-responsive"><table class="table bg-white">
+  <thead><tr><th>Unidad</th><th>Inquilino</th><th>Concepto</th><th>Venció</th><th>Saldo</th></tr></thead>
+  <tbody>{% for o in obligaciones %}<tr>
+    <td><a href="{% url 'cobranza:cuenta' o.ocupacion.pk %}">{{ o.ocupacion.unidad.clave }}</a></td><td>{{ o.ocupacion.inquilino.nombre_completo }}</td>
+    <td>{{ o.get_concepto_display }} {{ o.periodo|date:"m/Y" }}</td><td>{{ o.fecha_vencimiento|date:"d/m/Y" }}</td><td>${{ o.saldo }}</td>
+  </tr>{% empty %}<tr><td colspan="5">No hay adeudos vencidos.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

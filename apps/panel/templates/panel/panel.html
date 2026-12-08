@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 mb-3">Panel general</h1>
+<div class="row g-3 mb-3">
+  {% for titulo, n, url in alertas %}
+  <div class="col-md-4"><div class="card h-100 {% if n %}border-warning{% endif %}"><div class="card-body">
+    <div class="text-secondary">{{ titulo }}</div><div class="display-6">{{ n }}</div><a href="{{ url }}">Ver listado</a>
+  </div></div></div>
+  {% endfor %}
+</div>
+<h2 class="h6">Unidades</h2>
+<div class="row g-3">
+  {% for valor, etiqueta, n in indicadores %}
+  <div class="col-6 col-md"><div class="card h-100"><div class="card-body">
+    <div class="text-secondary">{{ etiqueta }}</div><div class="display-6">{{ n }}</div>
+    <a href="{% url 'inmuebles:unidades' %}?estado={{ valor }}">Ver listado</a>
+  </div></div></div>
+  {% endfor %}
+</div>
+{% if reservas %}
+<div class="alert alert-warning mt-3"><strong>Reservas con más de 7 días sin activar</strong>
+  {% for r in reservas %}<div><a href="{% url 'cobranza:cuenta' r.pk %}">{{ r }}</a></div>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

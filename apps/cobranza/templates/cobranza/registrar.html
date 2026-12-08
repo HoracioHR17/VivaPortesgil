@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="card mx-auto tarjeta-form"><div class="card-body">
+  <h1 class="h4">Registrar pago</h1>
+  <p>{{ ob.ocupacion.unidad.clave }} · {{ ob.get_concepto_display }} {{ ob.periodo|date:"m/Y" }} · saldo ${{ ob.saldo }}</p>
+  <p class="form-text">Haga primero la transferencia. Al guardar se genera la referencia; el pago queda en revisión hasta que el administrador lo confirme.</p>
+  <form method="post" novalidate>{% csrf_token %}{% include "campos.html" %}<button class="btn btn-primary">Generar referencia</button></form>
+</div></div>
+{% endblock %}

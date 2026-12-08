@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4">Reporte #{{ r.pk }} · {{ r.ocupacion.unidad.clave }}</h1>
+<p>{{ r.ocupacion.inquilino.nombre_completo }} · {{ r.creado|date:"d/m/Y H:i" }} · prioridad {{ r.get_prioridad_display }} · <strong>{{ r.get_estado_display }}</strong></p>
+<p>{{ r.descripcion|linebreaksbr }}{% if r.ubicacion %}<br>Ubicación: {{ r.ubicacion }}{% endif %}</p>
+{% if r.evidencia %}<p><a href="{% url 'mantenimiento:evidencia' r.pk %}">Ver fotografía</a></p>{% endif %}
+{% for s in r.seguimientos.all %}<div class="small">{{ s.fecha|date:"d/m/Y H:i" }} · {{ s.get_estado_nuevo_display }}{% if s.nota %}: {{ s.nota }}{% endif %}</div>{% endfor %}
+{% if form.fields.estado.choices %}
+<div class="card mt-3 tarjeta-form"><div class="card-body">
+  <form method="post" novalidate>{% csrf_token %}{% include "campos.html" %}<button class="btn btn-primary">Actualizar</button></form>
+  <p class="form-text">Este registro no genera cobros. Un daño se cobra desde la ocupación.</p>
+</div></div>
+{% endif %}
+<p class="mt-2"><a href="{% url 'cobranza:cuenta' r.ocupacion.pk %}">Ver ocupación</a></p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+{% for campo in form %}
+<div class="mb-3">
+  <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <span class="text-danger" title="Obligatorio">*</span>{% endif %}</label>
+  {{ campo }}
+  {% for e in campo.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+  {% if campo.help_text %}<div class="form-text">{{ campo.help_text|safe }}</div>{% endif %}
+</div>
+{% endfor %}

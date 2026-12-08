@@ -1,0 +1,12 @@
+[Unit]
+Description=Viva Portesgil
+After=network.target postgresql.service
+
+[Service]
+User=vivaportesgil
+WorkingDirectory=/srv/vivaportesgil
+ExecStart=/srv/vivaportesgil/.venv/bin/gunicorn config.wsgi --bind 127.0.0.1:8000 --workers 3
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Inquilinos</h1><a class="btn btn-primary" href="{% url 'inmuebles:inquilino_nuevo' %}">Nuevo inquilino</a>
+</div>
+<div class="table-responsive"><table class="table table-hover bg-white">
+  <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Estado</th><th>Cuenta</th></tr></thead>
+  <tbody>{% for i in object_list %}<tr><td><a href="{% url 'inmuebles:inquilino' i.pk %}">{{ i.nombre_completo }}</a></td><td>{{ i.telefono }}</td><td>{{ i.correo_contacto }}</td><td>{{ i.get_estado_display }}</td><td>{{ i.usuario.activo|yesno:"Activa,Desactivada" }}</td></tr>
+  {% empty %}<tr><td colspan="5">Aún no hay inquilinos registrados.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

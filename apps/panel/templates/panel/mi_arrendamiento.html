@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4 mb-3">Mi arrendamiento</h1>
+{% if inquilino %}<p><strong>{{ inquilino.nombre_completo }}</strong><br>{{ inquilino.correo_contacto }} · {{ inquilino.telefono }}</p>{% endif %}
+{% for oc in ocupaciones %}
+<div class="card mb-3"><div class="card-body">
+  <h2 class="h6">{{ oc.unidad.clave }} · {{ oc.get_estado_display }}</h2>
+  <p>Ingreso: {{ oc.fecha_ingreso|date:"d/m/Y" }}{% if oc.fecha_salida %} · Salida: {{ oc.fecha_salida|date:"d/m/Y" }}{% endif %}<br>Renta mensual: ${{ oc.renta_acordada }}</p>
+  <a class="btn btn-primary" href="{% url 'cobranza:mi_cuenta_de' oc.pk %}">Ver estado de cuenta</a>
+</div></div>
+{% empty %}<div class="alert alert-info">Todavía no tiene una unidad asignada en el sistema.</div>{% endfor %}
+{% endblock %}

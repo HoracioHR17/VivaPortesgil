@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="card mx-auto tarjeta-form"><div class="card-body">
+  <h1 class="h4">Contraseña temporal</h1>
+  <p>Entréguela a <strong>{{ inquilino.nombre_completo }}</strong> ({{ inquilino.usuario.correo }}) por un medio seguro. No se volverá a mostrar.</p>
+  <p class="fs-3 font-monospace user-select-all" id="temporal">{{ temporal }}</p>
+  <a class="btn btn-primary" href="{% url 'inmuebles:inquilino' inquilino.pk %}">Ir al expediente</a>
+</div></div>
+{% endblock %}
